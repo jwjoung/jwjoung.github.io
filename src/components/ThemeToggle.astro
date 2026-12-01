@@ -18,6 +18,9 @@
     try {
       localStorage.setItem('theme', next);
     } catch {}
+    document
+      .querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+      ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: next } } }, 'https://giscus.app');
   });
 </script>
 

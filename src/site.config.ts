@@ -5,12 +5,12 @@ export const SITE = {
   author: 'jwjoung',
   lang: 'ko',
   github: 'https://github.com/jwjoung',
-  // Fill in from https://giscus.app once the repo has Discussions enabled.
+  // Comments live in GitHub Discussions. Announcements: only the owner and giscus can open threads.
   giscus: {
-    repo: '',
-    repoId: '',
-    category: '',
-    categoryId: '',
+    repo: 'jwjoung/jwjoung.github.io',
+    repoId: 'R_kgDOWCYJ4w',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWCYJ484DMXzX',
   },
 } as const;
 

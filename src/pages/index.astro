@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { PILLARS, PILLAR_IDS } from '../site.config';
+import { getPosts, href } from '../utils/posts';
+
+const posts = await getPosts();
+const recent = posts.slice(0, 10);
+const counts = Object.fromEntries(
+  PILLAR_IDS.map((id) => [id, posts.filter((p) => p.data.pillar === id).length]),
+);
+---
+
+<BaseLayout>
+  <section class="intro">
+    <h1>클라우드 운영 플랫폼을 만들며 겪은 일과, AI를 운영에 붙이며 다시 공부한 기초를 기록합니다.</h1>
+    <p>
+      MSP에서 고객 인프라를 운영하고 그 운영을 돕는 플랫폼을 개발하고 있습니다. 여기에는 직접
+      실행해 본 명령, 실제로 잰 숫자, 틀렸던 판단까지 그대로 남깁니다.
+    </p>
+  </section>
+
+  <section class="pillars" aria-labelledby="pillars-heading">
+    <h2 id="pillars-heading" class="visually-hidden">주제</h2>
+    <dl>
+      {
+        PILLAR_IDS.map((id) => (
+          <div data-pillar={id}>
+            <dt>
+              <a class="pillar-mark" href={href(`/topics/${id}/`)}>
+                {PILLARS[id].label}
+              </a>
+              <span class="count num">{counts[id]}편</span>
+            </dt>
+            <dd>{PILLARS[id].summary}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="section-title">최근 글</h2>
+    {
+      recent.length > 0 ? (
+        <PostList posts={recent} />
+      ) : (
+        <p class="empty">
+          아직 공개한 글이 없습니다. <code>npm run new</code>로 초안을 만들어 첫 글을 시작하세요.
+        </p>
+      )
+    }
+    {posts.length > recent.length && (
+      <p class="more">
+        <a href={href('/posts/')}>모든 글 보기</a>
+      </p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    margin-bottom: 3rem;
+  }
+  .intro h1 {
+    font-size: clamp(1.6rem, 1.2rem + 1.8vw, var(--step-3));
+    line-height: 1.4;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    margin: 0 0 1rem;
+  }
+  .intro p {
+    color: var(--muted);
+    margin: 0;
+  }
+  .pillars dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0 0 3.5rem;
+    max-width: var(--wide);
+  }
+  .pillars div {
+    border-left: 3px solid var(--pillar-color);
+    padding-left: 0.9rem;
+  }
+  .pillars dt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .pillars .pillar-mark {
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+  .pillars .pillar-mark::before {
+    display: none;
+  }
+  .count {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .pillars dd {
+    margin: 0.2rem 0 0;
+    font-size: var(--step--1);
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .section-title {
+    font-size: var(--step-0);
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 1.25rem;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  .more {
+    margin-top: 1.5rem;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

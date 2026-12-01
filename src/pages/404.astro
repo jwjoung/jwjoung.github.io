@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../utils/posts';
+---
+
+<BaseLayout title="페이지를 찾을 수 없습니다">
+  <h1>페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 삭제된 글입니다. <a href={href('/posts/')}>모든 글</a>에서 찾아보세요.</p>
+</BaseLayout>

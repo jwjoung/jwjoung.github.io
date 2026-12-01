@@ -1,0 +1,17 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# unpublished work: may contain company or customer details until reviewed
+drafts/
+
+# local denylist of company/customer names used by `npm run check:sensitive`
+.sensitive-words
+
+# env and OS files
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.1.0/schema/sveltia-cms.json
+# Admin page at /admin/. Saving commits to the private source repo; the site redeploys in about a minute.
+# Sign in with "Sign In with Token" (a GitHub token with Contents read/write on jwjoung/blog),
+# or on http://localhost:4321/admin/ choose "Work with Local Repository" to edit local files only.
+
+backend:
+  name: github
+  repo: jwjoung/blog
+  branch: main
+  commit_messages:
+    create: 'post: create {{slug}}'
+    update: 'post: update {{slug}}'
+    delete: 'post: delete {{slug}}'
+    uploadMedia: 'media: upload {{path}}'
+    deleteMedia: 'media: delete {{path}}'
+
+site_url: https://jwjoung.github.io
+display_url: https://jwjoung.github.io
+logo_url: /favicon.svg
+
+# Site-wide uploads (profile photo etc.). Post images go next to the posts instead.
+media_folder: public/images
+public_folder: /images
+
+# URLs use lowercase English and "-" only.
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: posts
+    label: 글
+    label_singular: 글
+    description: 초안을 끄면 공개되고, 저장하면 1분쯤 뒤 블로그에 반영됩니다.
+    folder: src/content/posts
+    extension: md
+    format: frontmatter
+    create: true
+    # The slug becomes the permanent URL (/posts/<slug>/). Type it in English when creating a post;
+    # otherwise it falls back to the date and time.
+    slug:
+      template: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}'
+      editable: [create]
+    summary: "{{title}}{{draft | ternary(' (초안)', '')}}"
+    sortable_fields: [pubDate, title]
+    view_filters:
+      - { label: 초안, field: draft, pattern: true }
+      - { label: 공개, field: draft, pattern: false }
+    media_folder: images
+    public_folder: ./images
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - name: description
+        label: 요약
+        widget: text
+        required: false
+        hint: 목록, 검색 결과, RSS에 나오는 한두 문장. 누가 읽으면 좋고 무엇을 얻는지.
+      - { name: pubDate, label: 작성일, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: updatedDate, label: 수정일, widget: datetime, type: date, format: YYYY-MM-DD, required: false }
+      - name: category
+        label: 카테고리
+        widget: relation
+        collection: categories
+        value_field: name
+        search_fields: [name]
+        display_fields: [name]
+        required: false
+        hint: 카테고리는 왼쪽 메뉴의 '카테고리'에서 추가합니다.
+      - { name: tags, label: 태그, widget: list, required: false, hint: 쉼표로 구분 }
+      - { name: series, label: 시리즈, widget: string, required: false }
+      - { name: seriesOrder, label: 시리즈 순서, widget: number, value_type: int, required: false }
+      - name: env
+        label: 검증 환경
+        widget: string
+        required: false
+        hint: 명령과 숫자를 확인한 환경과 날짜. 예) EKS 1.33, 2026-12
+      - name: ai
+        label: AI 사용
+        widget: string
+        required: false
+        hint: 이 글에서 AI를 쓴 곳. 예) 교정, 다이어그램 초안. 안 썼으면 비워 둡니다.
+      - { name: cover, label: 대표 이미지, widget: image, required: false }
+      - { name: coverAlt, label: 대표 이미지 설명, widget: string, required: false }
+      - name: draft
+        label: 초안
+        widget: boolean
+        default: true
+        hint: 켜 두면 블로그에 나오지 않습니다. 공개 전 docs/publishing.md 체크리스트를 확인하세요.
+      - { name: body, label: 본문, widget: markdown }
+
+  - name: categories
+    label: 카테고리
+    label_singular: 카테고리
+    description: 순서를 끌어서 바꿀 수 있습니다. 이름을 바꾸면 그 카테고리를 쓰던 글도 함께 고쳐야 합니다.
+    file: src/data/categories.json
+    create: true
+    identifier_field: name
+    fields:
+      - { name: name, label: 이름, widget: string }
+      - { name: description, label: 설명, widget: string, required: false }
+
+  - name: settings
+    label: 설정
+    files:
+      - name: site
+        label: 블로그 정보
+        file: src/data/site.json
+        fields:
+          - { name: title, label: 블로그 이름, widget: string }
+          - { name: description, label: 한 줄 소개, widget: text }
+          - { name: author, label: 글쓴이 이름, widget: string }
+          - { name: avatar, label: 프로필 사진, widget: image, hint: 사진을 올리거나 이미지 주소를 넣습니다. }
+          - { name: github, label: GitHub 주소, widget: string }
+      - name: about
+        label: 소개 페이지
+        file: src/pages/about.md
+        fields:
+          - { name: layout, widget: hidden, default: ../layouts/PageLayout.astro }
+          - { name: tab, widget: hidden, default: about }
+          - { name: title, label: 제목, widget: string }
+          - { name: description, label: 설명, widget: string, required: false }
+          - { name: body, label: 본문, widget: markdown }
+      - name: ai-policy
+        label: AI 사용 원칙
+        file: src/pages/ai-policy.md
+        fields:
+          - { name: layout, widget: hidden, default: ../layouts/PageLayout.astro }
+          - { name: title, label: 제목, widget: string }
+          - { name: description, label: 설명, widget: string, required: false }
+          - { name: body, label: 본문, widget: markdown }
